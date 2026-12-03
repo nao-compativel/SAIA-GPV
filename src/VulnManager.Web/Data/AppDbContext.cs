@@ -70,8 +70,8 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Vulnerabilidade>(entity =>
         {
-            entity.HasIndex(e => e.Cve).IsUnique();
-            entity.Property(e => e.Severidade)
+            entity.HasIndex(e => e.CveId).IsUnique();
+            entity.Property(e => e.CvssBaseSeverity)
                   .HasConversion<string>()
                   .HasMaxLength(20);
         });
@@ -90,15 +90,16 @@ public class AppDbContext : DbContext
                   .HasConversion<string>()
                   .HasMaxLength(30);
 
+            // Restrict pra evitar cascata dupla (multiple cascade paths) e preservar historico
             entity.HasOne(e => e.Ativo)
                   .WithMany(a => a.AtivoVulnerabilidades)
                   .HasForeignKey(e => e.IdAtivo)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(e => e.Vulnerabilidade)
                   .WithMany(v => v.AtivoVulnerabilidades)
                   .HasForeignKey(e => e.IdVulnerabilidade)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Priorizacao>(entity =>
@@ -110,7 +111,7 @@ public class AppDbContext : DbContext
             entity.HasOne(e => e.AtivoVulnerabilidade)
                   .WithMany(av => av.Priorizacoes)
                   .HasForeignKey(e => e.IdRegistro)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(e => e.Analista)
                   .WithMany(u => u.Priorizacoes)
@@ -127,7 +128,7 @@ public class AppDbContext : DbContext
             entity.HasOne(e => e.AtivoVulnerabilidade)
                   .WithMany(av => av.RecomendacoesIa)
                   .HasForeignKey(e => e.IdRegistro)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<Tratamento>(entity =>
@@ -139,7 +140,7 @@ public class AppDbContext : DbContext
             entity.HasOne(e => e.AtivoVulnerabilidade)
                   .WithMany(av => av.Tratamentos)
                   .HasForeignKey(e => e.IdRegistro)
-                  .OnDelete(DeleteBehavior.Cascade);
+                  .OnDelete(DeleteBehavior.Restrict);
 
             entity.HasOne(e => e.Analista)
                   .WithMany(u => u.Tratamentos)

@@ -398,34 +398,64 @@ namespace VulnManager.Web.Data.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("IdVersao"));
 
-                    b.Property<string>("Fabricante")
-                        .HasMaxLength(100)
-                        .HasColumnType("varchar(100)")
-                        .HasColumnName("fabricante");
+                    b.Property<string>("CpePart")
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)")
+                        .HasColumnName("cpe_part");
+
+                    b.Property<string>("Criteria")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("criteria");
 
                     b.Property<int>("IdVulnerabilidade")
                         .HasColumnType("int")
                         .HasColumnName("id_vulnerabilidade");
 
-                    b.Property<string>("Produto")
+                    b.Property<string>("MatchCriteriaId")
+                        .HasMaxLength(64)
+                        .HasColumnType("varchar(64)")
+                        .HasColumnName("match_criteria_id");
+
+                    b.Property<string>("Product")
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)")
-                        .HasColumnName("produto");
+                        .HasColumnName("product");
 
-                    b.Property<string>("Versao")
+                    b.Property<string>("Vendor")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)")
-                        .HasColumnName("versao");
+                        .HasColumnName("vendor");
 
-                    b.Property<string>("VersaoFinal")
+                    b.Property<string>("Version")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)")
-                        .HasColumnName("versao_final");
+                        .HasColumnName("version");
 
-                    b.Property<string>("VersaoInicial")
+                    b.Property<string>("VersionEndExcluding")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)")
-                        .HasColumnName("versao_inicial");
+                        .HasColumnName("version_end_excluding");
+
+                    b.Property<string>("VersionEndIncluding")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("version_end_including");
+
+                    b.Property<string>("VersionStartExcluding")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("version_start_excluding");
+
+                    b.Property<string>("VersionStartIncluding")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("version_start_including");
+
+                    b.Property<bool>("Vulnerable")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("vulnerable");
 
                     b.HasKey("IdVersao");
 
@@ -443,56 +473,97 @@ namespace VulnManager.Web.Data.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("IdVulnerabilidade"));
 
-                    b.Property<string>("Cpe")
+                    b.Property<string>("CpeCriteria")
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)")
-                        .HasColumnName("cpe");
+                        .HasColumnName("cpe_criteria");
 
-                    b.Property<string>("Cve")
+                    b.Property<string>("CveId")
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("varchar(30)")
-                        .HasColumnName("cve");
+                        .HasColumnName("cve_id");
 
-                    b.Property<decimal?>("Cvss")
+                    b.Property<decimal?>("CvssBaseScore")
                         .HasColumnType("decimal(3,1)")
-                        .HasColumnName("cvss");
+                        .HasColumnName("cvss_base_score");
 
-                    b.Property<string>("Cwe")
+                    b.Property<string>("CvssBaseSeverity")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("cvss_base_severity");
+
+                    b.Property<string>("CvssVectorString")
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("cvss_vector_string");
+
+                    b.Property<string>("CvssVersion")
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)")
+                        .HasColumnName("cvss_version");
+
+                    b.Property<string>("CweDescription")
+                        .HasColumnType("longtext")
+                        .HasColumnName("cwe_description");
+
+                    b.Property<string>("CweId")
                         .HasMaxLength(30)
                         .HasColumnType("varchar(30)")
-                        .HasColumnName("cwe");
+                        .HasColumnName("cwe_id");
 
-                    b.Property<DateOnly?>("DataModificacao")
-                        .HasColumnType("date")
-                        .HasColumnName("data_modificacao");
-
-                    b.Property<DateOnly?>("DataPublicacao")
-                        .HasColumnType("date")
-                        .HasColumnName("data_publicacao");
+                    b.Property<string>("CweName")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("cwe_name");
 
                     b.Property<DateTime>("DataSincronizacao")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("data_sincronizacao");
 
-                    b.Property<string>("Descricao")
+                    b.Property<string>("Description")
                         .HasColumnType("longtext")
-                        .HasColumnName("descricao");
+                        .HasColumnName("description");
 
-                    b.Property<string>("Fonte")
+                    b.Property<string>("DescriptionLang")
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)")
+                        .HasColumnName("description_lang");
+
+                    b.Property<decimal?>("ExploitabilityScore")
+                        .HasColumnType("decimal(3,1)")
+                        .HasColumnName("exploitability_score");
+
+                    b.Property<decimal?>("ImpactScore")
+                        .HasColumnType("decimal(3,1)")
+                        .HasColumnName("impact_score");
+
+                    b.Property<DateTime?>("LastModified")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("last_modified");
+
+                    b.Property<DateTime?>("Published")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("published");
+
+                    b.Property<string>("ReferencesJson")
+                        .HasColumnType("longtext")
+                        .HasColumnName("references_json");
+
+                    b.Property<string>("SourceIdentifier")
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)")
-                        .HasColumnName("fonte");
+                        .HasColumnName("source_identifier");
 
-                    b.Property<string>("Severidade")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("varchar(20)")
-                        .HasColumnName("severidade");
+                    b.Property<string>("VulnStatus")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)")
+                        .HasColumnName("vuln_status");
 
                     b.HasKey("IdVulnerabilidade");
 
-                    b.HasIndex("Cve")
+                    b.HasIndex("CveId")
                         .IsUnique();
 
                     b.ToTable("vulnerabilidades");
@@ -513,13 +584,13 @@ namespace VulnManager.Web.Data.Migrations
                     b.HasOne("VulnManager.Web.Data.Entities.Ativo", "Ativo")
                         .WithMany("AtivoVulnerabilidades")
                         .HasForeignKey("IdAtivo")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("VulnManager.Web.Data.Entities.Vulnerabilidade", "Vulnerabilidade")
                         .WithMany("AtivoVulnerabilidades")
                         .HasForeignKey("IdVulnerabilidade")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Ativo");
@@ -549,7 +620,7 @@ namespace VulnManager.Web.Data.Migrations
                     b.HasOne("VulnManager.Web.Data.Entities.AtivoVulnerabilidade", "AtivoVulnerabilidade")
                         .WithMany("Priorizacoes")
                         .HasForeignKey("IdRegistro")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Analista");
@@ -562,7 +633,7 @@ namespace VulnManager.Web.Data.Migrations
                     b.HasOne("VulnManager.Web.Data.Entities.AtivoVulnerabilidade", "AtivoVulnerabilidade")
                         .WithMany("RecomendacoesIa")
                         .HasForeignKey("IdRegistro")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("AtivoVulnerabilidade");
@@ -579,7 +650,7 @@ namespace VulnManager.Web.Data.Migrations
                     b.HasOne("VulnManager.Web.Data.Entities.AtivoVulnerabilidade", "AtivoVulnerabilidade")
                         .WithMany("Tratamentos")
                         .HasForeignKey("IdRegistro")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Analista");

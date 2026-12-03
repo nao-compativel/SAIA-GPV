@@ -8,6 +8,7 @@ Projeto acadêmico em **C# (ASP.NET Core 8 MVC)** com **Entity Framework Core** 
 ├── docs/
 │   └── especificacao-apis.md         # Relatório de especificação das APIs NVD v2.0 e CWE-CAPEC
 ├── database/
+│   ├── novo_der_mysql.sql            # Script MySQL 8 limpo para importar no MySQL Workbench e gerar o DER
 │   └── schema_mysql.sql              # Script SQL MySQL gerado a partir das migrations EF Core
 └── src/
     └── VulnManager.Web/

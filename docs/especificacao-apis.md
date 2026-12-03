@@ -146,39 +146,54 @@ Este documento especifica os endpoints, parâmetros de consulta, limites de requ
 
 ---
 
-## 4. Mapeamento JSON → Banco de Dados MySQL (DER)
+## 4. Mapeamento JSON → Banco de Dados MySQL (DER Alinhado 1:1 com as APIs)
+
+Para facilitar a ingestão, o tratamento dos dados e o suporte futuro, as tabelas `vulnerabilidades` e `versoes_afetadas` espelham diretamente os nomes e tipos dos campos retornados pelos JSONs da **NVD API v2.0** e da **CWE-CAPEC REST API**.
 
 ### 4.1 Tabela `vulnerabilidades`
 
-| Coluna MySQL | Tipo | Origem (API) | Caminho JSON / Regra de Transformação |
+| Coluna MySQL | Tipo | Origem (API) | Caminho JSON / Regra |
 | --- | --- | --- | --- |
-| `id_vulnerabilidade` | `INT(11) PK AI` | Interno | Chave primária autoincremento. |
-| `cve` | `VARCHAR(30) UNIQUE` | NVD | `vulnerabilities[].cve.id` (ex.: `CVE-2017-11882`). |
-| `descricao` | `TEXT` | NVD | Primeiro item em `cve.descriptions[]` com `lang == "pt"` ou fallback `"en"`. |
-| `cvss` | `DECIMAL(3,1)` | NVD | `metrics.cvssMetricV31[0].cvssData.baseScore` (fallback para `cvssMetricV30` ou `cvssMetricV2`). |
-| `severidade` | `ENUM` | NVD | `metrics.cvssMetricV31[0].cvssData.baseSeverity` mapeado: `LOW`→`BAIXA`, `MEDIUM`→`MEDIA`, `HIGH`→`ALTA`, `CRITICAL`→`CRITICA`. |
-| `cwe` | `VARCHAR(30)` | NVD / CWE-CAPEC | `weaknesses[0].description[0].value` (ex.: `CWE-787`), enriquecido via `/api/v1/cwe/weakness/{id}`. |
-| `data_publicacao` | `DATE` | NVD | `cve.published` (conversão ISO-8601 → `YYYY-MM-DD`). |
-| `data_modificacao` | `DATE` | NVD | `cve.lastModified` (conversão ISO-8601 → `YYYY-MM-DD`). |
-| `cpe` | `VARCHAR(255)` | NVD | Primeiro `configurations[].nodes[].cpeMatch[].criteria` com `vulnerable == true`. |
-| `fonte` | `VARCHAR(100)` | NVD | `cve.sourceIdentifier` (ou `"NVD"` quando ausente). |
-| `data_sincronizacao` | `DATETIME` | Interno | Timestamp UTC (`DateTime.UtcNow`) no momento da ingestão. |
+| `id_vulnerabilidade` | `INT PK AI` | Interno | Chave primária autoincremento. |
+| `cve_id` | `VARCHAR(30) UNIQUE` | NVD | `vulnerabilities[].cve.id` (ex.: `CVE-2017-11882`). |
+| `source_identifier` | `VARCHAR(100)` | NVD | `cve.sourceIdentifier`. |
+| `vuln_status` | `VARCHAR(40)` | NVD | `cve.vulnStatus` (`Analyzed`, `Modified`, `Rejected`, etc.). |
+| `published` | `DATETIME` | NVD | `cve.published` (timestamp ISO-8601 completo). |
+| `last_modified` | `DATETIME` | NVD | `cve.lastModified` (usado para sync incremental). |
+| `description` | `TEXT` | NVD | `cve.descriptions[].value` (prioriza `pt`, fallback `en`). |
+| `description_lang` | `VARCHAR(10)` | NVD | `cve.descriptions[].lang` (ex.: `en`, `pt`). |
+| `cvss_version` | `VARCHAR(10)` | NVD | `metrics.cvssMetricV31[0].cvssData.version` (`3.1`, `3.0`, `2.0`). |
+| `cvss_vector_string` | `VARCHAR(120)` | NVD | `metrics.cvssMetricV31[0].cvssData.vectorString`. |
+| `cvss_base_score` | `DECIMAL(3,1)` | NVD | `metrics.cvssMetricV31[0].cvssData.baseScore`. |
+| `cvss_base_severity` | `ENUM('NONE','LOW','MEDIUM','HIGH','CRITICAL')` | NVD | `metrics.cvssMetricV31[0].cvssData.baseSeverity`. |
+| `exploitability_score` | `DECIMAL(3,1)` | NVD | `metrics.cvssMetricV31[0].exploitabilityScore`. |
+| `impact_score` | `DECIMAL(3,1)` | NVD | `metrics.cvssMetricV31[0].impactScore`. |
+| `cwe_id` | `VARCHAR(30)` | NVD | `weaknesses[0].description[0].value` (ex.: `CWE-787`). |
+| `cwe_name` | `VARCHAR(200)` | CWE-CAPEC | `Weaknesses[0].Name` (`/api/v1/cwe/weakness/{id}`). |
+| `cwe_description` | `TEXT` | CWE-CAPEC | `Weaknesses[0].Description` (`/api/v1/cwe/weakness/{id}`). |
+| `cpe_criteria` | `VARCHAR(255)` | NVD | Primeiro `cpeMatch[].criteria` principal com `vulnerable == true`. |
+| `references_json` | `JSON / LONGTEXT` | NVD | Array `cve.references[]` serializado para consulta de patches/advisories. |
+| `data_sincronizacao` | `DATETIME` | Interno | Timestamp UTC (`DateTime.UtcNow`) da última sincronização. |
 
 ### 4.2 Tabela `versoes_afetadas`
 
-Cada objeto em `configurations[].nodes[].cpeMatch[]` com `vulnerable == true` gera um registro em `versoes_afetadas`, fazendo o parse do padrão **CPE 2.3**:
+Cada objeto em `configurations[].nodes[].cpeMatch[]` gera um registro em `versoes_afetadas`, preservando o critério original da NVD, os segmentos do padrão **CPE 2.3** (`cpe:2.3:<part>:<vendor>:<product>:<version>:...`) e os 4 limites de versão sem perda de semântica:
 
-`cpe:2.3:<part>:<vendor>:<product>:<version>:<update>:...`
-
-| Coluna MySQL | Tipo | Caminho JSON / Regra de Parse CPE 2.3 |
+| Coluna MySQL | Tipo | Caminho JSON / Regra |
 | --- | --- | --- |
-| `id_versao` | `INT(11) PK AI` | Chave primária autoincremento. |
-| `id_vulnerabilidade` | `INT(11) FK` | Chave estrangeira para `vulnerabilidades.id_vulnerabilidade`. |
-| `fabricante` | `VARCHAR(100)` | 4º segmento (`<vendor>`) da string `cpeMatch.criteria`. |
-| `produto` | `VARCHAR(150)` | 5º segmento (`<product>`) da string `cpeMatch.criteria`. |
-| `versao` | `VARCHAR(100)` | 6º segmento (`<version>`) da string `cpeMatch.criteria`. |
-| `versao_inicial` | `VARCHAR(100)` | `cpeMatch.versionStartIncluding` ou `cpeMatch.versionStartExcluding`. |
-| `versao_final` | `VARCHAR(100)` | `cpeMatch.versionEndIncluding` ou `cpeMatch.versionEndExcluding`. |
+| `id_versao` | `INT PK AI` | Chave primária autoincremento. |
+| `id_vulnerabilidade` | `INT FK` | Chave estrangeira para `vulnerabilidades.id_vulnerabilidade`. |
+| `match_criteria_id` | `VARCHAR(64)` | `cpeMatch.matchCriteriaId`. |
+| `criteria` | `VARCHAR(255)` | `cpeMatch.criteria` (string CPE 2.3 completa). |
+| `vulnerable` | `TINYINT(1)` | `cpeMatch.vulnerable` (`true`/`false`). |
+| `cpe_part` | `VARCHAR(10)` | 3º segmento (`a`, `o`, `h`) do CPE 2.3. |
+| `vendor` | `VARCHAR(100)` | 4º segmento (`<vendor>`) do CPE 2.3. |
+| `product` | `VARCHAR(150)` | 5º segmento (`<product>`) do CPE 2.3. |
+| `version` | `VARCHAR(100)` | 6º segmento (`<version>`) do CPE 2.3. |
+| `version_start_including` | `VARCHAR(100)` | `cpeMatch.versionStartIncluding`. |
+| `version_start_excluding` | `VARCHAR(100)` | `cpeMatch.versionStartExcluding`. |
+| `version_end_including` | `VARCHAR(100)` | `cpeMatch.versionEndIncluding`. |
+| `version_end_excluding` | `VARCHAR(100)` | `cpeMatch.versionEndExcluding`. |
 
 ---
 

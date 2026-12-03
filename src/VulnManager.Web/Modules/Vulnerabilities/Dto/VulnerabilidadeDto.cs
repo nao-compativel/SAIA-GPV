@@ -2,18 +2,28 @@ using VulnManager.Web.Data.Entities;
 
 namespace VulnManager.Web.Modules.Vulnerabilities.Dto;
 
-/// <summary>
-/// DTO base preparado na Semana 01/02 para o mapeamento dos campos da NVD API v2.0 e CWE-CAPEC.
-/// </summary>
+// DTO alinhado diretamente aos campos do JSON da NVD API v2.0 + CWE-CAPEC REST API
 public class VulnerabilidadeDto
 {
-    public string Cve { get; set; } = string.Empty;
-    public string? Descricao { get; set; }
-    public decimal? Cvss { get; set; }
-    public SeveridadeVulnerabilidade Severidade { get; set; } = SeveridadeVulnerabilidade.DESCONHECIDA;
-    public string? Cwe { get; set; }
-    public DateOnly? DataPublicacao { get; set; }
-    public DateOnly? DataModificacao { get; set; }
-    public string? Cpe { get; set; }
-    public string? Fonte { get; set; }
+    public string CveId { get; set; } = string.Empty;
+    public string? SourceIdentifier { get; set; }
+    public string? VulnStatus { get; set; }
+    public DateTime? Published { get; set; }
+    public DateTime? LastModified { get; set; }
+    public string? Description { get; set; }
+    public string? DescriptionLang { get; set; }
+
+    public string? CvssVersion { get; set; }
+    public string? CvssVectorString { get; set; }
+    public decimal? CvssBaseScore { get; set; }
+    public CvssBaseSeverity CvssBaseSeverity { get; set; } = CvssBaseSeverity.NONE;
+    public decimal? ExploitabilityScore { get; set; }
+    public decimal? ImpactScore { get; set; }
+
+    public string? CweId { get; set; }
+    public string? CweName { get; set; }
+    public string? CweDescription { get; set; }
+
+    public string? CpeCriteria { get; set; }
+    public string? ReferencesJson { get; set; }
 }

@@ -38,20 +38,36 @@ namespace VulnManager.Web.Data.Migrations
                 {
                     id_vulnerabilidade = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    cve = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
+                    cve_id = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    descricao = table.Column<string>(type: "longtext", nullable: true)
+                    source_identifier = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    cvss = table.Column<decimal>(type: "decimal(3,1)", nullable: true),
-                    severidade = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
+                    vuln_status = table.Column<string>(type: "varchar(40)", maxLength: 40, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    cwe = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: true)
+                    published = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    last_modified = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    description = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    data_publicacao = table.Column<DateOnly>(type: "date", nullable: true),
-                    data_modificacao = table.Column<DateOnly>(type: "date", nullable: true),
-                    cpe = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: true)
+                    description_lang = table.Column<string>(type: "varchar(10)", maxLength: 10, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    fonte = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
+                    cvss_version = table.Column<string>(type: "varchar(10)", maxLength: 10, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    cvss_vector_string = table.Column<string>(type: "varchar(120)", maxLength: 120, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    cvss_base_score = table.Column<decimal>(type: "decimal(3,1)", nullable: true),
+                    cvss_base_severity = table.Column<string>(type: "varchar(20)", maxLength: 20, nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    exploitability_score = table.Column<decimal>(type: "decimal(3,1)", nullable: true),
+                    impact_score = table.Column<decimal>(type: "decimal(3,1)", nullable: true),
+                    cwe_id = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    cwe_name = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    cwe_description = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    cpe_criteria = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    references_json = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     data_sincronizacao = table.Column<DateTime>(type: "datetime(6)", nullable: false)
                 },
@@ -96,15 +112,26 @@ namespace VulnManager.Web.Data.Migrations
                     id_versao = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     id_vulnerabilidade = table.Column<int>(type: "int", nullable: false),
-                    fabricante = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
+                    match_criteria_id = table.Column<string>(type: "varchar(64)", maxLength: 64, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    produto = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: true)
+                    criteria = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    versao = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
+                    vulnerable = table.Column<bool>(type: "tinyint(1)", nullable: false),
+                    cpe_part = table.Column<string>(type: "varchar(10)", maxLength: 10, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    versao_inicial = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
+                    vendor = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    versao_final = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
+                    product = table.Column<string>(type: "varchar(150)", maxLength: 150, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    version = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    version_start_including = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    version_start_excluding = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    version_end_including = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    version_end_excluding = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
@@ -208,13 +235,13 @@ namespace VulnManager.Web.Data.Migrations
                         column: x => x.id_ativo,
                         principalTable: "ativos",
                         principalColumn: "id_ativo",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_ativo_vulnerabilidades_vulnerabilidades_id_vulnerabilidade",
                         column: x => x.id_vulnerabilidade,
                         principalTable: "vulnerabilidades",
                         principalColumn: "id_vulnerabilidade",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -241,7 +268,7 @@ namespace VulnManager.Web.Data.Migrations
                         column: x => x.id_registro,
                         principalTable: "ativo_vulnerabilidades",
                         principalColumn: "id_registro",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_priorizacoes_usuarios_id_analista",
                         column: x => x.id_analista,
@@ -274,7 +301,7 @@ namespace VulnManager.Web.Data.Migrations
                         column: x => x.id_registro,
                         principalTable: "ativo_vulnerabilidades",
                         principalColumn: "id_registro",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
@@ -303,7 +330,7 @@ namespace VulnManager.Web.Data.Migrations
                         column: x => x.id_registro,
                         principalTable: "ativo_vulnerabilidades",
                         principalColumn: "id_registro",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_tratamentos_usuarios_id_analista",
                         column: x => x.id_analista,
@@ -381,9 +408,9 @@ namespace VulnManager.Web.Data.Migrations
                 column: "id_vulnerabilidade");
 
             migrationBuilder.CreateIndex(
-                name: "IX_vulnerabilidades_cve",
+                name: "IX_vulnerabilidades_cve_id",
                 table: "vulnerabilidades",
-                column: "cve",
+                column: "cve_id",
                 unique: true);
         }
 
