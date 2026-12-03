@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Acesso Negado";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+        <div class="card border-0 shadow-sm p-4">
+            <h2 class="text-danger mb-2">Acesso Negado (403)</h2>
+            <p class="text-muted">
+                Seu perfil atual não possui permissão para acessar esta funcionalidade.
+            </p>
+            <div class="d-flex justify-content-center gap-2 mt-3">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Voltar ao Início</a>
+                <a asp-controller="Lgpd" asp-action="MeusDados" class="btn btn-outline-secondary">Meus Dados (LGPD)</a>
+            </div>
+        </div>
+    </div>
+</div>

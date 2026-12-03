@@ -1,0 +1,50 @@
+@model UsuarioFormDto
+@{
+    ViewData["Title"] = "Editar Usuário";
+}
+
+<h2 class="mb-3">Editar Usuário #@Model.IdUsuario</h2>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.IdUsuario" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdUsuario" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Nome" class="form-label"></label>
+                    <input asp-for="Nome" class="form-control" />
+                    <span asp-validation-for="Nome" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Senha" class="form-label">Nova Senha (opcional)</label>
+                    <input asp-for="Senha" class="form-control" placeholder="Deixe em branco para manter a atual" />
+                    <span asp-validation-for="Senha" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="IdPerfil" class="form-label"></label>
+                    <select asp-for="IdPerfil" asp-items="ViewBag.Perfis" class="form-select"></select>
+                    <span asp-validation-for="IdPerfil" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="Ativo" class="form-check-input" />
+                        <label asp-for="Ativo" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

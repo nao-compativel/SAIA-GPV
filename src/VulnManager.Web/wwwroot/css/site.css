@@ -1,0 +1,18 @@
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.card {
+    border-radius: 0.65rem;
+}
+
+.badge-critica { background-color: #dc3545; }
+.badge-alta { background-color: #fd7e14; }
+.badge-media { background-color: #ffc107; color: #212529; }
+.badge-baixa { background-color: #198754; }

@@ -1,0 +1,23 @@
+@model AtivoFormDto
+@{
+    ViewData["Title"] = "Editar Ativo";
+}
+
+<h2 class="mb-3">Editar Ativo #@Model.IdAtivo — @Model.Nome</h2>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.IdAtivo" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="IdAtivo" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+            <partial name="_AssetFormFields" model="Model" />
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

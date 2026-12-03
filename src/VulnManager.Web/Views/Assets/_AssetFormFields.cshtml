@@ -1,0 +1,65 @@
+@model AtivoFormDto
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Nome" class="form-label"></label>
+        <input asp-for="Nome" class="form-control" placeholder="Ex.: SRV-APP-01" />
+        <span asp-validation-for="Nome" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Tipo" class="form-label"></label>
+        <select asp-for="Tipo" class="form-select">
+            <option value="Servidor">Servidor</option>
+            <option value="Estação de Trabalho">Estação de Trabalho</option>
+            <option value="Máquina Virtual">Máquina Virtual</option>
+            <option value="Container / Serviço">Container / Serviço</option>
+            <option value="Equipamento de Rede">Equipamento de Rede</option>
+        </select>
+        <span asp-validation-for="Tipo" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="SistemaOperacional" class="form-label"></label>
+        <input asp-for="SistemaOperacional" class="form-control" placeholder="Ex.: Ubuntu Server 22.04 LTS / Windows Server 2022" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="EnderecoIp" class="form-label"></label>
+        <input asp-for="EnderecoIp" class="form-control" placeholder="Ex.: 10.0.10.25" />
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Fabricante" class="form-label"></label>
+        <input asp-for="Fabricante" class="form-control" placeholder="Ex.: Dell, HP, Lenovo" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Modelo" class="form-label"></label>
+        <input asp-for="Modelo" class="form-control" placeholder="Ex.: PowerEdge R740" />
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Criticidade" class="form-label"></label>
+        <select asp-for="Criticidade" asp-items="Html.GetEnumSelectList<CriticidadeAtivo>()" class="form-select"></select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="NivelExposicao" class="form-label"></label>
+        <select asp-for="NivelExposicao" asp-items="Html.GetEnumSelectList<NivelExposicaoAtivo>()" class="form-select"></select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ResponsavelId" class="form-label"></label>
+        <select asp-for="ResponsavelId" asp-items="ViewBag.Responsaveis" class="form-select">
+            <option value="">-- Nenhum --</option>
+        </select>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Servico" class="form-label"></label>
+        <input asp-for="Servico" class="form-control" placeholder="Ex.: Banco de Dados ERP, Portal Web, Active Directory" />
+    </div>
+
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="AtivoStatus" class="form-check-input" />
+            <label asp-for="AtivoStatus" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
