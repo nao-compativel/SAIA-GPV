@@ -33,9 +33,21 @@ Projeto acadêmico em **C# (ASP.NET Core 8 MVC)** com **Entity Framework Core** 
 ## Funcionalidades Implementadas (Semanas 01–04)
 
 - **Semana 01:** Revisão do DER (10 tabelas), projeto ASP.NET Core MVC, repositório Git e estrutura `Config`, `Data`, `Modules`, `Controllers`, `Views`.
-- **Semana 02:** Relatório de especificação das APIs NVD e CWE-CAPEC (`docs/especificacao-apis.md`), 10 entidades C# e Migrations EF Core para MySQL.
-- **Semana 03:** Módulo `Auth` (Login, Auto-cadastro, Logout), RBAC por perfil (`Administrador`, `Analista de Segurança`, `Usuário`), gerenciamento completo de Usuários e Perfis (Administrador) e tela **Meus Dados (LGPD — Art. 14)** com exportação JSON acessível a todos os perfis.
+- **Semana 02:** Documentação de consumo das APIs NVD e CWE-CAPEC ([`docs/especificacao-apis.md`](docs/especificacao-apis.md)), 10 entidades C# e Migrations EF Core para MySQL.
+- **Semana 03:** Módulo `Auth` (Login, Auto-cadastro, Logout), RBAC por perfil (`Administrador`, `Analista de Segurança`, `Usuário`), gerenciamento completo de Usuários e Perfis (Administrador), tela **Meus Dados (LGPD — Art. 14)** e **Relatório de Atualizações da Conta (LGPD)** com exportação JSON/CSV acessível a todos os perfis.
 - **Semana 04:** Módulo `Assets` (cadastro, edição, busca, filtros por criticidade/exposição e ativação/desativação de ativos) + gravação automática de logs na tabela `historico_alteracoes` e tela de consulta de auditoria.
+
+## Documentação do Projeto
+
+### Consumo de APIs Públicas (NVD v2.0 e CWE-CAPEC)
+
+A plataforma integra dados públicos de vulnerabilidades e fraquezas para alimentar o catálogo (`vulnerabilidades` e `versoes_afetadas`):
+
+- **NVD API v2.0** (`https://services.nvd.nist.gov/rest/json/cves/2.0`): consulta de CVEs, métricas CVSS v3.1/v3.0/v2.0, descrições, referências e configurações CPE 2.3, com suporte opcional a `apiKey` e controle de *rate limit* (5 req/30s sem chave; 50 req/30s com chave).
+- **CWE-CAPEC REST API** (`https://cwe-api.mitre.org/api/v1`): enriquecimento das fraquezas (`CWE-ID`) com nome, descrição e potenciais mitigações.
+- **Mapeamento 1:1 para o Banco:** colunas das tabelas `vulnerabilidades` e `versoes_afetadas` espelham diretamente os campos JSON retornados pelas APIs.
+
+Consulte a especificação completa de endpoints, parâmetros, exemplos de payload e mapeamento de colunas em: [`docs/especificacao-apis.md`](docs/especificacao-apis.md).
 
 ## Como Executar
 

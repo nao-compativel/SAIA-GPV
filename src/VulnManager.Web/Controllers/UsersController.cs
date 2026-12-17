@@ -82,7 +82,7 @@ public class UsersController : Controller
             User.GetUserId(),
             "usuarios",
             TipoAcaoAuditoria.INSERT,
-            $"Usuário '{usuario.Nome}' ({usuario.Email}) cadastrado pelo administrador.");
+            $"Usuário #{usuario.IdUsuario} ('{usuario.Nome}') ({usuario.Email}) cadastrado pelo administrador.");
 
         TempData["SuccessMessage"] = "Usuário cadastrado com sucesso.";
         return RedirectToAction(nameof(Index));

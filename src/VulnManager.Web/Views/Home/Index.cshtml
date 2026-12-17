@@ -119,7 +119,10 @@ else
                 Seu perfil atual é <strong>Usuário</strong>. Conforme a matriz de permissões da plataforma e a LGPD (Art. 14),
                 você pode consultar e exportar seus próprios dados pessoais a qualquer momento sem solicitar ao administrador.
             </p>
-            <a asp-controller="Lgpd" asp-action="MeusDados" class="btn btn-primary">Acessar Meus Dados</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Lgpd" asp-action="MeusDados" class="btn btn-primary">Acessar Meus Dados</a>
+                <a asp-controller="Lgpd" asp-action="RelatorioAtualizacoes" class="btn btn-outline-primary">Relatório de Atualizações (LGPD)</a>
+            </div>
         </div>
     </div>
 }

@@ -34,6 +34,9 @@
                                 <a class="nav-link" asp-controller="Assets" asp-action="Index">Ativos</a>
                             </li>
                             <li class="nav-item">
+                                <a class="nav-link" asp-controller="Vulnerabilities" asp-action="Index">Vulnerabilidades (NVD)</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link" asp-controller="AuditHistory" asp-action="Index">Histórico de Alterações</a>
                             </li>
                         }
@@ -50,6 +53,9 @@
 
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Lgpd" asp-action="MeusDados">Meus Dados (LGPD)</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Lgpd" asp-action="RelatorioAtualizacoes">Relatório de Atualizações</a>
                         </li>
                     </ul>
 
@@ -99,8 +105,9 @@
     </main>
 
     <footer class="border-top py-3 mt-5 bg-white">
-        <div class="container text-center text-muted small">
-            Plataforma de Gestão e Priorização de Vulnerabilidades — Projeto Acadêmico (ASP.NET Core + EF Core + MySQL)
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 text-muted small">
+            <span>Plataforma de Gestão e Priorização de Vulnerabilidades — Projeto Acadêmico (ASP.NET Core + EF Core + MySQL)</span>
+            <a asp-controller="Lgpd" asp-action="Termos" class="text-decoration-none">Termo de Uso e Consentimento (LGPD)</a>
         </div>
     </footer>
 

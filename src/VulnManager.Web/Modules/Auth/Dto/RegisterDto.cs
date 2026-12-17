@@ -26,4 +26,8 @@ public class RegisterDto
     [DataType(DataType.Password)]
     [Display(Name = "Confirmar Senha")]
     public string ConfirmarSenha { get; set; } = string.Empty;
+
+    [Range(typeof(bool), "true", "true", ErrorMessage = "Você precisa ler e aceitar o Termo de Uso e Consentimento para se cadastrar.")]
+    [Display(Name = "Li e aceito o Termo de Uso e Consentimento (LGPD)")]
+    public bool AceitoTermos { get; set; }
 }

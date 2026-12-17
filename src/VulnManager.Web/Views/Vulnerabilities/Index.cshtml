@@ -1,0 +1,158 @@
+@using VulnManager.Web.Modules.NvdSync.Services
+@model List<Vulnerabilidade>
+@{
+    ViewData["Title"] = "Vulnerabilidades (NVD & CWE)";
+    var busca = ViewBag.Busca as string;
+    var severidadeSel = ViewBag.Severidade as CvssBaseSeverity?;
+    var syncStatus = ViewBag.SyncStatus as NvdSyncStatusSnapshot;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="mb-0">Catálogo de Vulnerabilidades (NVD & CWE)</h2>
+        <p class="text-muted small mb-0">Sincronização assíncrona em segundo plano com a NVD API v2.0 e CWE-CAPEC REST API.</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Atualizar Lista / Status</a>
+</div>
+
+@if (syncStatus is not null)
+{
+    <div class="alert @(syncStatus.UltimoErro is not null ? "alert-danger" : syncStatus.EmExecucao ? "alert-info" : "alert-light border") py-2 small mb-3">
+        <strong>Status do Serviço em Segundo Plano (NvdSync):</strong>
+        @if (syncStatus.EmExecucao)
+        {
+            <span>Executando sincronização...</span>
+        }
+        else if (syncStatus.ItensNaFila > 0)
+        {
+            <span>@syncStatus.ItensNaFila item(ns) aguardando na fila.</span>
+        }
+        else
+        {
+            <span>Ocioso.</span>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(syncStatus.UltimoResumo))
+        {
+            <span class="ms-2">| Último resultado (@syncStatus.UltimaExecucaoUtc?.ToString("dd/MM/yyyy HH:mm:ss") UTC): @syncStatus.UltimoResumo</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(syncStatus.UltimoErro))
+        {
+            <div class="mt-1 text-danger">@syncStatus.UltimoErro</div>
+        }
+    </div>
+}
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white fw-semibold">Disparar Sincronização em Segundo Plano</div>
+    <div class="card-body">
+        <form asp-action="Sincronizar" method="post" class="row g-2 align-items-end">
+            @Html.AntiForgeryToken()
+            <div class="col-md-3">
+                <label class="form-label small mb-1">CVE específica (opcional)</label>
+                <input type="text" name="cveId" class="form-control form-control-sm" placeholder="Ex: CVE-2017-11882" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small mb-1">Palavra-chave (opcional)</label>
+                <input type="text" name="keywordSearch" class="form-control form-control-sm" placeholder="Ex: Microsoft Office" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small mb-1">Qtd. máxima</label>
+                <input type="number" name="resultsPerPage" value="10" min="1" max="100" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary btn-sm w-100">
+                    Enfileirar Sincronização NVD/CWE
+                </button>
+            </div>
+        </form>
+        <div class="form-text mt-1">
+            Deixe CVE e palavra-chave em branco para buscar as CVEs modificadas nos últimos 7 dias.
+        </div>
+    </div>
+</div>
+
+<form method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label small mb-1">Buscar no catálogo local</label>
+            <input type="text" name="busca" value="@busca" class="form-control form-control-sm" placeholder="CVE, CWE ou descrição..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Severidade CVSS</label>
+            <select name="severidade" class="form-select form-select-sm">
+                <option value="">Todas</option>
+                @foreach (CvssBaseSeverity s in Enum.GetValues(typeof(CvssBaseSeverity)))
+                {
+                    <option value="@s" selected="@(severidadeSel == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-dark btn-sm flex-grow-1">Filtrar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Limpar</a>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>CVE</th>
+                    <th>CVSS</th>
+                    <th>Severidade</th>
+                    <th>CWE</th>
+                    <th>Descrição</th>
+                    <th>Versões Afetadas</th>
+                    <th>Sincronizado (UTC)</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            Nenhuma vulnerabilidade sincronizada ainda. Use o formulário acima para enfileirar uma sincronização com a NVD.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var v in Model)
+                    {
+                        var sevClass = v.CvssBaseSeverity switch
+                        {
+                            CvssBaseSeverity.CRITICAL => "bg-danger",
+                            CvssBaseSeverity.HIGH => "bg-warning text-dark",
+                            CvssBaseSeverity.MEDIUM => "bg-info text-dark",
+                            CvssBaseSeverity.LOW => "bg-secondary",
+                            _ => "bg-light text-dark border"
+                        };
+
+                        <tr>
+                            <td class="fw-semibold text-nowrap"><code>@v.CveId</code></td>
+                            <td>@(v.CvssBaseScore?.ToString("0.0") ?? "-")</td>
+                            <td><span class="badge @sevClass">@v.CvssBaseSeverity</span></td>
+                            <td class="small text-nowrap">@(v.CweId ?? "-")</td>
+                            <td class="small">
+                                @(v.Description is { Length: > 110 } ? v.Description[..110] + "..." : (v.Description ?? "-"))
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border">@v.VersoesAfetadas.Count</span>
+                            </td>
+                            <td class="small text-nowrap">@v.DataSincronizacao.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@v.IdVulnerabilidade" class="btn btn-outline-primary btn-sm">
+                                    Detalhes
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

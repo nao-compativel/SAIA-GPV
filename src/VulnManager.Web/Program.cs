@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using VulnManager.Web.Config;
 using VulnManager.Web.Data;
+using VulnManager.Web.Modules.NvdSync.Queues;
+using VulnManager.Web.Modules.NvdSync.Services;
 using VulnManager.Web.Services;
 
 // Arquivo principal que sobe a aplicacao ASP.NET Core MVC
@@ -19,6 +21,14 @@ builder.Services.AddAuthConfiguration();
 // Servicos auxiliares usados nos controllers (hash de senha e log automatico de auditoria)
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<AuditLogService>();
+
+// Modulo NvdSync: fila em segundo plano, cliente NVD/CWE e HostedService
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<NvdSyncStatusTracker>();
+builder.Services.AddSingleton<NvdSyncQueue>();
+builder.Services.AddSingleton<INvdSyncQueue>(sp => sp.GetRequiredService<NvdSyncQueue>());
+builder.Services.AddScoped<NvdSyncService>();
+builder.Services.AddHostedService<NvdSyncBackgroundService>();
 
 // Habilita o padrao MVC (Controllers + Views Razor)
 builder.Services.AddControllersWithViews();

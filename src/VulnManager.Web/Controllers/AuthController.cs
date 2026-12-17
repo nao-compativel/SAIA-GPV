@@ -116,7 +116,7 @@ public class AuthController : Controller
             novoUsuario.IdUsuario,
             "usuarios",
             TipoAcaoAuditoria.INSERT,
-            $"Auto-cadastro realizado pelo usuário '{novoUsuario.Nome}' ({novoUsuario.Email}) com perfil '{perfilUsuario.Nome}'.");
+            $"Auto-cadastro realizado pelo usuário '{novoUsuario.Nome}' ({novoUsuario.Email}) com perfil '{perfilUsuario.Nome}'. Termo de Uso e Consentimento (LGPD) aceito.");
 
         await SignInUsuarioAsync(novoUsuario);
         TempData["SuccessMessage"] = "Cadastro realizado com sucesso! Bem-vindo(a).";

@@ -1,8 +1,17 @@
-# Relatório de Especificação de Consumo das APIs Públicas (NVD e CWE-CAPEC)
+# Documentação Técnica — Consumo de APIs Públicas (NVD e CWE-CAPEC)
 
-**Projeto:** Gestão e Priorização de Vulnerabilidades  
-**Etapa:** 1 — Semanas 01 e 02 (12/11/2026 a 19/11/2026)  
-**Stack:** C# / ASP.NET Core 8 + Entity Framework Core + MySQL 8  
+> Parte da documentação oficial do projeto **VulnManager (Gestão e Priorização de Vulnerabilidades)**.  
+> Voltar para a [documentação principal](../README.md).
+
+**Stack de Integração:** C# / ASP.NET Core 8 + Entity Framework Core + MySQL 8
+
+## Índice
+
+1. [Objetivo](#1-objetivo)
+2. [API Pública da NVD (API v2.0)](#2-api-pública-da-nvd-api-v20)
+3. [API Pública CWE-CAPEC (MITRE REST API)](#3-api-pública-cwe-capec-mitre-rest-api)
+4. [Mapeamento JSON → Banco de Dados MySQL](#4-mapeamento-json--banco-de-dados-mysql-der-alinhado-11-com-as-apis)
+5. [Modelo Relacional (DER — 10 Tabelas)](#5-revisão-do-der-10-tabelas)
 
 ---
 

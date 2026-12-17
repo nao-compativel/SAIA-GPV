@@ -1,0 +1,134 @@
+@model RelatorioAtualizacoesUsuarioDto
+@{
+    ViewData["Title"] = "Relatório de Atualizações do Usuário (LGPD)";
+    var ultimaAtualizacao = Model.Atualizacoes.FirstOrDefault()?.DataAlteracao;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Relatório de Atualizações da Conta (LGPD)</h2>
+        <p class="text-muted small mb-0">
+            Transparência e acesso direto às inclusões e alterações realizadas no seu cadastro de usuário (LGPD — Art. 14 e Art. 18).
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 d-print-none">
+        <a asp-action="ExportarRelatorioAtualizacoesCsv" class="btn btn-outline-success btn-sm">
+            Exportar CSV
+        </a>
+        <a asp-action="ExportarRelatorioAtualizacoesJson" class="btn btn-outline-primary btn-sm">
+            Exportar JSON
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-outline-dark btn-sm">
+            Imprimir / PDF
+        </button>
+        <a asp-action="MeusDados" class="btn btn-secondary btn-sm">
+            Voltar para Meus Dados
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Titular</div>
+                <div class="fw-semibold">@Model.Nome</div>
+                <div class="small text-muted">@Model.Email</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Perfil / Status</div>
+                <div class="mt-1">
+                    <span class="badge bg-primary">@Model.PerfilNome</span>
+                    @if (Model.Ativo)
+                    {
+                        <span class="badge bg-success">Ativa</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inativa</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Total de Atualizações</div>
+                <div class="fs-3 fw-bold">@Model.Atualizacoes.Count</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Última Atualização (UTC)</div>
+                <div class="fw-semibold">
+                    @(ultimaAtualizacao.HasValue ? ultimaAtualizacao.Value.ToString("dd/MM/yyyy HH:mm:ss") : "Sem registros")
+                </div>
+                <div class="small text-muted">Gerado em @Model.DataGeracaoUtc.ToString("dd/MM/yyyy HH:mm") UTC</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span>Histórico Completo de Atualizações no Cadastro</span>
+        <span class="badge bg-light text-dark border">Tabela: <code>usuarios</code></span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Data / Hora (UTC)</th>
+                    <th>Ação</th>
+                    <th>Responsável pela Alteração</th>
+                    <th>Descrição da Atualização</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Atualizacoes.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            Nenhuma atualização registrada para sua conta até o momento.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Atualizacoes)
+                    {
+                        var acaoClass = item.TipoAcao switch
+                        {
+                            TipoAcaoAuditoria.INSERT => "bg-success",
+                            TipoAcaoAuditoria.UPDATE => "bg-warning text-dark",
+                            TipoAcaoAuditoria.DELETE => "bg-danger",
+                            _ => "bg-secondary"
+                        };
+
+                        <tr>
+                            <td class="small text-muted">#@item.IdHistorico</td>
+                            <td class="small text-nowrap">@item.DataAlteracao.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                            <td><span class="badge @acaoClass">@item.TipoAcao</span></td>
+                            <td class="small">
+                                <span class="fw-semibold">@item.ResponsavelNome</span>
+                                @if (!string.IsNullOrWhiteSpace(item.ResponsavelEmail))
+                                {
+                                    <div class="text-muted">@item.ResponsavelEmail</div>
+                                }
+                            </td>
+                            <td class="small">@item.Descricao</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

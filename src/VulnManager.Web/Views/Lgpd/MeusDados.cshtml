@@ -1,18 +1,24 @@
 @model Usuario
 @{
     ViewData["Title"] = "Meus Dados (LGPD — Art. 14)";
+    var atualizacoesConta = ViewBag.AtualizacoesConta as List<ItemAtualizacaoUsuarioDto> ?? new();
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h2 class="mb-1">Meus Dados Pessoais (LGPD — Art. 14)</h2>
         <p class="text-muted small mb-0">
             Direito de acesso direto e imediato aos dados pessoais tratados pela plataforma, sem necessidade de solicitação ao administrador.
         </p>
     </div>
-    <a asp-action="ExportarJson" class="btn btn-outline-primary">
-        Exportar Meus Dados (JSON)
-    </a>
+    <div class="d-flex gap-2">
+        <a asp-action="RelatorioAtualizacoes" class="btn btn-primary">
+            Relatório de Atualizações (LGPD)
+        </a>
+        <a asp-action="ExportarJson" class="btn btn-outline-primary">
+            Exportar Meus Dados (JSON)
+        </a>
+    </div>
 </div>
 
 <div class="card border-0 shadow-sm mb-4">
@@ -81,6 +87,45 @@
         </div>
     </div>
 }
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        <span>Atualizações Realizadas no seu Cadastro</span>
+        <a asp-action="RelatorioAtualizacoes" class="btn btn-outline-primary btn-sm">Ver Relatório Completo</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Data (UTC)</th>
+                    <th>Ação</th>
+                    <th>Responsável</th>
+                    <th>Descrição</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!atualizacoesConta.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">Nenhuma atualização registrada até o momento.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in atualizacoesConta.Take(10))
+                    {
+                        <tr>
+                            <td class="small text-nowrap">@item.DataAlteracao.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><span class="badge bg-warning text-dark">@item.TipoAcao</span></td>
+                            <td class="small">@item.ResponsavelNome</td>
+                            <td class="small">@item.Descricao</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
 
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white fw-semibold">Histórico Recente de Ações Associadas à sua Conta</div>
